@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DealzDB Record Entry (Offline)</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{
+      font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background:linear-gradient(135deg,#e0f2fe 0%,#c7d2fe 100%);
+      min-height:100vh;padding:24px;
+    }
+    .container{max-width:1200px;margin:0 auto}
+    .card{background:#fff;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,0.1);padding:32px;margin-bottom:24px}
+    .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:16px}
+    h1{font-size:28px;color:#1f2937}
+    h2{font-size:20px;color:#1f2937;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+    .btn{padding:10px 20px;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:all .2s}
+    .btn-primary{background:#2563eb;color:#fff}
+    .btn-primary:hover{background:#1d4ed8}
+    .btn-success{background:#16a34a;color:#fff}
+    .btn-danger{background:#dc2626;color:#fff;padding:8px}
+    .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:24px}
+    .form-group{display:flex;flex-direction:column}
+    .form-group.full-width{grid-column:1/-1}
+    label{font-size:14px;font-weight:500;color:#374151;margin-bottom:8px}
+    input,select,textarea{padding:10px 16px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;transition:all .2s}
+    input:focus,select:focus,textarea:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,0.1)}
+    textarea{resize:vertical;font-family:inherit}
+    .hours-section{border-top:1px solid #e5e7eb;padding-top:24px;margin-top:24px}
+    .hours-row{display:flex;align-items:center;gap:16px;padding:12px;background:#f9fafb;border-radius:8px;margin-bottom:12px;flex-wrap:wrap}
+    .day-label{width:112px;font-weight:500;color:#374151}
+    .closed-checkbox{display:flex;align-items:center;gap:8px}
+    .closed-checkbox input{width:16px;height:16px}
+    .time-inputs{display:flex;align-items:center;gap:8px}
+    .time-inputs input{padding:6px 12px}
+    .records-list{display:flex;flex-direction:column;gap:12px}
+    .record-item{display:flex;justify-content:space-between;align-items:center;padding:16px;background:#f9fafb;border-radius:8px}
+    .record-info h3{font-size:16px;font-weight:600;color:#1f2937;margin-bottom:4px}
+    .record-details{font-size:14px;color:#6b7280}
+    .hidden{display:none}
+    .submit-btn{width:100%;padding:14px;font-size:16px}
+    .toast {position:fixed;right:24px;bottom:24px;background:#111;color:#fff;padding:12px 16px;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,0.15);opacity:0;transform:translateY(12px);transition:all .25s}
+    .toast.show{opacity:1;transform:translateY(0)}
+    @media(max-width:768px){.hours-row{flex-direction:column;align-items:flex-start}.day-label{width:100%}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="header">
+        <h1>DealzDB Record Entry (Offline)</h1>
+        <button id="downloadBtn" class="btn btn-success hidden">📥 Download CSV (<span id="recordCount">0</span>)</button>
+      </div>
+
+      <form id="businessForm" novalidate>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="name">Name *</label>
+            <input type="text" id="name" required placeholder="Enter service name" />
+          </div>
+
+          <div class="form-group">
+            <label for="category">Category *</label>
+            <select id="category" required>
+              <option value="">Select category</option>
+              <option>Visiting Places</option><option>Shopping & Lifestyle</option><option>Services & Utilities</option><option>Travel & Trips</option>
+              <option>Grooming & Personal Care</option><option>Hangouts & Entertainment</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Phone *</label>
+            <input type="text" id="phone" value="+91" required pattern="\+91[0-9]{10}" placeholder="+919876543210" />
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" placeholder="hello@example.com" />
+          </div>
+
+          <div class="form-group full-width">
+            <label for="address">📍 Address *</label>
+            <textarea id="address" rows="2" required placeholder="Enter full address"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="tags">Tags (Multiple with comma seperation) *</label>
+            <input type="text" id="tags" required placeholder="Enter tags" />
+          </div>
+
+          <div class="form-group">
+            <label for="description">Description *</label>
+            <input type="text" id="description" required placeholder="Enter Description" />
+          </div>
+
+          <div class="form-group">
+            <label for="latitude">Latitude *</label>
+            <input type="text" id="latitude" required placeholder="e.g., 13.0827" />
+          </div>
+
+          <div class="form-group">
+            <label for="longitude">Longitude *</label>
+            <input type="text" id="longitude" required placeholder="e.g., 80.2707" />
+          </div>
+
+          <div class="form-group">
+            <label for="kind">Kind/Type *</label>
+            <input type="text" id="kind" required placeholder="e.g., Fine Dining, Coffee Shop" />
+          </div>
+
+          <div class="form-group">
+            <label for="bannerImage">Banner Image File Name</label>
+            <input type="text" id="bannerImage" placeholder="banner.jpg" />
+          </div>
+
+          <div class="form-group">
+            <label for="logoImage">Logo Image File Name</label>
+            <input type="text" id="logoImage" placeholder="logo.png" />
+          </div>
+        </div>
+
+        <div class="hours-section">
+          <h2>🕐 Opening Hours</h2>
+          <div id="hoursContainer"></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary submit-btn">➕ Add Record</button>
+      </form>
+    </div>
+
+    <div id="recordsCard" class="card hidden">
+      <h2>Added Records (<span id="recordCount2">0</span>)</h2>
+      <div class="records-list" id="recordsList"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Record added</div>
+
+  <script>
+    // Offline single-page tool script
+
+    const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+    let records = [];
+    let hours = [];
+
+    // --- Persistence (localStorage) ---
+    const STORAGE_KEY = 'dealzdb_records_v1';
+    function loadFromStorage(){
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(raw) {
+          const parsed = JSON.parse(raw);
+          if(Array.isArray(parsed.records)) {
+            records = parsed.records;
+          }
+        }
+      } catch(e){
+        console.warn('Could not load storage', e);
+      }
+    }
+    function saveToStorage(){
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ records })); } catch(e){ console.warn('Could not save', e); }
+    }
+
+    // --- Utilities ---
+    function slugify(s){
+      return String(s||'').toLowerCase()
+        .replace(/&/g,' and ')
+        .replace(/[^a-z0-9\s-]/g,'')
+        .replace(/\s+/g,' ')
+        .trim()
+        .replace(/\s/g,'-');
+    }
+
+    function uniq(arr){
+      return [...new Set(arr)];
+    }
+
+    // --- Hours initialization & rendering ---
+    function initHours(){
+      hours = DAYS.map((day, idx) => ({
+        dayOfWeek: idx+1,
+        openTime: '09:00',
+        closeTime: '18:00',
+        isClosed: false
+      }));
+      renderHours();
+    }
+
+    function renderHours(){
+      const container = document.getElementById('hoursContainer');
+      container.innerHTML = '';
+      DAYS.forEach((day, idx) => {
+        const h = hours[idx] || { openTime:'09:00', closeTime:'18:00', isClosed:false, dayOfWeek:idx+1 };
+        const row = document.createElement('div');
+        row.className = 'hours-row';
+        row.innerHTML = `
+          <div class="day-label">${day}</div>
+          <div class="closed-checkbox">
+            <input type="checkbox" id="closed-${idx}" ${h.isClosed ? 'checked' : ''}>
+            <label for="closed-${idx}">Closed</label>
+          </div>
+          <div class="time-inputs" id="time-${idx}" ${h.isClosed ? 'style="display:none"' : ''}>
+            <input type="time" id="open-${idx}" value="${h.openTime}">
+            <span>to</span>
+            <input type="time" id="close-${idx}" value="${h.closeTime}">
+          </div>
+        `;
+        container.appendChild(row);
+
+        // attach listeners (always attach; they exist now)
+        const closedCb = document.getElementById(`closed-${idx}`);
+        const timeDiv = document.getElementById(`time-${idx}`);
+        const openInput = document.getElementById(`open-${idx}`);
+        const closeInput = document.getElementById(`close-${idx}`);
+
+        closedCb.addEventListener('change', (e) => {
+          hours[idx].isClosed = e.target.checked;
+          timeDiv.style.display = e.target.checked ? 'none' : 'flex';
+        });
+
+        openInput.addEventListener('change', (e) => {
+          hours[idx].openTime = e.target.value;
+        });
+
+        closeInput.addEventListener('change', (e) => {
+          hours[idx].closeTime = e.target.value;
+        });
+      });
+    }
+
+    // --- Form handling ---
+    document.getElementById('businessForm').addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      // simple validation
+      const name = document.getElementById('name').value.trim();
+      const category = document.getElementById('category').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const address = document.getElementById('address').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const tags = document.getElementById('tags').value.trim();
+      const description = document.getElementById('description').value.trim();
+      const latitude = document.getElementById('latitude').value.trim();
+      const longitude = document.getElementById('longitude').value.trim();
+      const kind = document.getElementById('kind').value.trim();
+      const bannerImage = document.getElementById('bannerImage').value.trim();
+      const logoImage = document.getElementById('logoImage').value.trim();
+
+      if(!name || !category || !phone || !address || !latitude || !longitude || !kind){
+        showToast('Please fill required fields (*)');
+        return;
+      }
+
+      const record = {
+        name, category, link: generateLink(address), phone, address, email, latitude, longitude,
+        tags, kind, description, banner_image: bannerImage, logo_image: logoImage
+      };
+
+      // add hours snapshot
+      hours.forEach((h, idx) => {
+        record[`dayOfWeek${idx+1}`] = h.dayOfWeek;
+        record[`openTime${idx+1}`] = h.openTime;
+        record[`closeTime${idx+1}`] = h.closeTime;
+        record[`isClosed${idx+1}`] = h.isClosed ? 'true' : 'false';
+      });
+
+      records.push(record);
+      saveToStorage();
+      renderRecords();
+      showToast('Record added');
+
+      // reset form and hours
+      document.getElementById('businessForm').reset();
+      document.getElementById('phone').value = '+91';
+      initHours();
+    });
+
+    // link generator
+    function generateLink(address){
+      return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}&travelmode=driving`;
+    }
+
+    // render records list & toggle download btn
+    function renderRecords(){
+      const recordsList = document.getElementById('recordsList');
+      const recordsCard = document.getElementById('recordsCard');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const count1 = document.getElementById('recordCount');
+      const count2 = document.getElementById('recordCount2');
+
+      if(records.length === 0){
+        recordsCard.classList.add('hidden');
+        downloadBtn.classList.add('hidden');
+        count1.textContent = '0';
+        count2.textContent = '0';
+        return;
+      }
+
+      recordsCard.classList.remove('hidden');
+      downloadBtn.classList.remove('hidden');
+      count1.textContent = records.length;
+      count2.textContent = records.length;
+
+      recordsList.innerHTML = '';
+      records.forEach((record, idx) => {
+        const item = document.createElement('div');
+        item.className = 'record-item';
+        item.innerHTML = `
+          <div class="record-info">
+            <h3>${escapeHtml(record.name)}</h3>
+            <div class="record-details">${escapeHtml(record.category)} • ${escapeHtml(record.phone)} • ${escapeHtml(record.kind)}</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="btn" style="background:#efefef;border-radius:8px;padding:8px 10px" onclick="previewRecord(${idx})">👁️</button>
+            <button class="btn btn-danger" onclick="deleteRecord(${idx})">🗑️</button>
+          </div>
+        `;
+        recordsList.appendChild(item);
+      });
+    }
+
+    function escapeHtml(s){
+      return String(s||'').replace(/[&<>"']/g, (m)=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    // delete record (global)
+    function deleteRecord(idx){
+      if(!confirm('Delete this record?')) return;
+      records.splice(idx,1);
+      saveToStorage();
+      renderRecords();
+    }
+    window.deleteRecord = deleteRecord; // make callable from inline onclick
+
+    // preview (simple alert) — optional
+    function previewRecord(idx){
+      const r = records[idx];
+      if(!r) return;
+      const lines = [
+        `Name: ${r.name}`,
+        `Category: ${r.category}`,
+        `Kind: ${r.kind}`,
+        `Phone: ${r.phone}`,
+        `Email: ${r.email}`,
+        `Address: ${r.address}`,
+        `Latitude: ${r.latitude}, Longitude: ${r.longitude}`,
+        `Tags: ${r.tags}`,
+        `Description: ${r.description}`,
+        `Banner: ${r.banner_image} | Logo: ${r.logo_image}`,
+        '',
+        'Opening hours snapshot:'
+      ];
+      for(let i=0;i<7;i++){
+        lines.push(`${DAYS[i]}: ${r[`isClosed${i+1}`]==='true' ? 'Closed' : `${r[`openTime${i+1}`]} - ${r[`closeTime${i+1}`]}`}`);
+      }
+      alert(lines.join('\n'));
+    }
+    window.previewRecord = previewRecord;
+
+    // download CSV
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+      if(records.length === 0){ showToast('No records to download'); return; }
+      const headers = [
+        'name','category','link','phone','address','email','latitude','longitude','tags','kind','description',
+        ...DAYS.flatMap((_, i) => [`dayOfWeek${i+1}`, `openTime${i+1}`, `closeTime${i+1}`, `isClosed${i+1}`]),
+        'banner_image','logo_image'
+      ];
+
+      // CSV with proper quoting and escaping for double quotes
+      const csvRows = [];
+      csvRows.push(headers.join(','));
+      records.forEach(rec => {
+        const row = headers.map(h => {
+          const raw = rec[h] != null ? String(rec[h]) : '';
+          const escaped = raw.replace(/"/g, '""');
+          return `"${escaped}"`;
+        }).join(',');
+        csvRows.push(row);
+      });
+
+      const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'business_records.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    // toast
+    function showToast(msg){
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(()=> t.classList.remove('show'), 2200);
+    }
+
+    // --- Init on load ---
+    loadFromStorage();
+    if(records.length === 0) initHours();
+    else {
+      // If records exist, still need hours default for new entries
+      initHours();
+    }
+    renderRecords();
+  </script>
+</body>
+</html>
